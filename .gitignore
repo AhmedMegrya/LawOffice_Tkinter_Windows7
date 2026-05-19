@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.pyo
+dist/
+build/
+*.spec
+law_office.db
+Backups/Backup_*/
+*.log
+.DS_Store
+Thumbs.db
