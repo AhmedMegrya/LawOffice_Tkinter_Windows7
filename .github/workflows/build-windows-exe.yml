@@ -2,9 +2,10 @@ name: Build Windows EXE - LawOffice Tkinter
 
 on:
 push:
-branches: [ main, master ]
-pull_request:
-branches: [ main, master ]
+branches:
+- main
+- master
+
 workflow_dispatch:
 
 jobs:
@@ -16,46 +17,31 @@ steps:
   - name: Checkout repository
     uses: actions/checkout@v4
 
-  - name: Set up Python 3.8
+  - name: Set up Python
     uses: actions/setup-python@v5
     with:
-      python-version: '3.8'
+      python-version: "3.8"
 
   - name: Install dependencies
     run: |
       python -m pip install --upgrade pip
-      pip install reportlab==3.6.13
-      pip install Pillow==9.5.0
       pip install pyinstaller==5.13.2
+      pip install Pillow==9.5.0
+      pip install reportlab==3.6.13
 
-  - name: Build EXE with PyInstaller
+  - name: Build EXE
     shell: powershell
     run: |
-      pyinstaller --onedir --windowed --name LawOfficeSystem `
-        --add-data "ui;ui" `
-        --add-data "assets;assets" `
-        --hidden-import tkinter `
-        --hidden-import tkinter.ttk `
-        --hidden-import sqlite3 `
-        main.py
+      pyinstaller --onedir --windowed --name LawOfficeSystem --hidden-import=tkinter --hidden-import=tkinter.ttk --hidden-import=sqlite3 main.py
 
-  - name: Create Portable Package
+  - name: Create Portable ZIP
     shell: powershell
     run: |
-      New-Item -ItemType Directory -Force -Path "dist\LawOfficeSystem\Archive"
-      New-Item -ItemType Directory -Force -Path "dist\LawOfficeSystem\Backups"
-
-      if (Test-Path "README_run.txt") {
-        Copy-Item "README_run.txt" -Destination "dist\LawOfficeSystem\"
-      }
-
-      Compress-Archive -Path "dist\LawOfficeSystem\*" `
-        -DestinationPath "LawOfficeSystem_Tkinter_Windows7_Portable.zip"
+      Compress-Archive -Path "dist\LawOfficeSystem\*" -DestinationPath "LawOfficeSystem_Tkinter_Windows7_Portable.zip"
 
   - name: Upload Artifact
     uses: actions/upload-artifact@v4
     with:
       name: LawOfficeSystem_Tkinter_Windows7_Portable
       path: LawOfficeSystem_Tkinter_Windows7_Portable.zip
-      retention-days: 30
 ```
